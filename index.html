@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>ハンコウドウ｜修学旅行・校外学習の班別自主行動の計画を、班ごとに。行き先ごとに着く・出る時刻と移動（電車・バス・徒歩と運賃・時間）を入れると、タイムラインで見えて、帰りの集合時刻に間に合うか・移動がむりな所・予約の時刻とのずれを自動でチェック。1人あたりの交通費、先生用の「○時にどの班がどこにいるか」一覧と、班ごとの計画書の印刷</title>
+<meta name="description" content="全体：日にち・出発（解散）場所と時刻・帰りの集合場所と時刻（しめきり）・1人の予算・先生のチェックポイント（場所と時刻帯）。班：班の名前・班長・メンバー・班の携帯（連絡用）。行程：場所ごとに、着く時刻・出る時刻・すること・予約（固定の時刻・予約番号）、次への移動の手段・かかる分・運賃。チェック：前の場所を出て移動の分を足すと次に着く時刻に間に合うか、予約の時刻に着いているか、帰りの集合時刻に間に合うか、予算をこえていないか、滞在が短すぎないか。表示：班ごとのタイムライン（帯の図）、全班を時刻でならべた図。先生用：時刻をえらぶと各班がどこにいる（移動中）かの一覧、チェックポイントを通る班と時刻。出力：班ごとの計画書（1枚）、先生用の一覧、CSV。">
+<meta name="theme-color" content="#0284c7">
+<meta property="og:title" content="ハンコウドウ｜修学旅行・校外学習の班別自主行動の計画を、班ごとに。行き先ごとに着く・出る時刻と移動（電車・バス・徒歩と運賃・時間）を入れると、タイムラインで見えて、帰りの集合時刻に間に合うか・移動がむりな所・予約の時刻とのずれを自動でチェック。1人あたりの交通費、先生用の「○時にどの班がどこにいるか」一覧と、班ごとの計画書の印刷">
+<meta property="og:type" content="website">
+<meta property="og:description" content="全体：日にち・出発（解散）場所と時刻・帰りの集合場所と時刻（しめきり）・1人の予算・先生のチェックポイント（場所と時刻帯）。班：班の名前・班長・メンバー・班の携帯（連絡用）。行程：場所ごとに、着く時刻・出る時刻・すること・予約（固定の時刻・予約番号）、次への移動の手段・かかる分・運賃。チェック：前の場所を出て移動の分を足すと次に着く時刻に間に合うか、予約の時刻に着いているか、帰りの集合時刻に間に合うか、予算をこえていないか、滞在が短すぎないか。表示：班ごとのタイムライン（帯の図）、全班を時刻でならべた図。先生用：時刻をえらぶと各班がどこにいる（移動中）かの一覧、チェックポイントを通る班と時刻。出力：班ごとの計画書（1枚）、先生用の一覧、CSV。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ハンコウドウ">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#0284c7}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.fld>label{display:block;font-weight:800;font-size:13px;margin-bottom:4px}.fld .inp{width:100%}
+.stop{border:2px solid var(--line);border-radius:12px;padding:8px;margin:4px 0;background:var(--card)}.stop.fix{border-color:#f59e0b}
+.mv{margin:0 0 0 22px;padding:4px 10px;border-left:3px dashed #7dd3fc;font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stop .row .inp,.mv .inp{padding:4px 6px}
+.iss{font-size:13px;padding:3px 8px;border-radius:8px;margin:2px 0}.iss.e{background:#fee2e2;color:#b91c1c}.iss.w{background:#fef9c3;color:#854d0e}.iss.o{background:#dcfce7;color:#166534}
+.tl{position:relative;height:30px;background:#f1f5f9;border-radius:8px;margin:3px 0;overflow:hidden}.tl i{position:absolute;top:3px;bottom:3px;border-radius:6px;font-style:normal;font-size:11px;color:#fff;padding:0 4px;white-space:nowrap;overflow:hidden;line-height:24px}.tl i.s{background:#0284c7}.tl i.m{background:#bae6fd;color:#075985}.tl i.f{background:#f59e0b}.tl .dl{position:absolute;top:0;bottom:0;border-left:2px solid #dc2626}.tl .now{position:absolute;top:0;bottom:0;border-left:2px solid #16a34a}
+.axis{position:relative;height:16px;font-size:10px;color:var(--muted)}.axis span{position:absolute;transform:translateX(-50%)}
+.gl{display:grid;grid-template-columns:90px 1fr;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">班</div><div>ハンコウドウ<small>班別自主行動の計画とチェック</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
+(function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
+const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
+const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+ if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
+ if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
+
+
+/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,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';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('span');b.className='zm-badge';b.title='ぞえもんの先生アプリ';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span>';f.appendChild(d)}})();/*/ZM*/
+
+/* ===== このアプリ ===== */
+const KEY='han-koudou.v1';
+const t5=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})/);return m?pad2(+m[1])+':'+m[2]:''};
+const MODES=['徒歩','電車','地下鉄','バス','タクシー','その他'];
+function defaults(){return {v:1,tab:'plan',trip:{name:'班別自主行動',date:'',startP:'',startT:'9:00',endP:'',endT:'15:30',budget:2000,minStay:15},cps:[],groups:[],cur:null,at:'12:00'}}
+let S=defaults();try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const G=()=>S.groups.find(g=>g.id===S.cur)||S.groups[0];
+const tm=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null};
+const hm=x=>x==null?'':`${Math.floor(x/60)}:${pad2(Math.round(x%60))}`;
+function newGroup(n){const g={id:uid(),name:n||`${S.groups.length+1}班`,leader:'',mem:'',tel:'',stops:[]};S.groups.push(g);S.cur=g.id;return g}
+/* 行程を、出発→各地点→集合 のならびにして時刻を計算 */
+function legs(g){const T=S.trip;const L=[{place:T.startP||'出発',arr:null,dep:tm(T.startT),start:true}];g.stops.forEach(s=>L.push({...s,arr:tm(s.arr),dep:tm(s.dep),fixT:tm(s.fixT)}));L.push({place:T.endP||'集合',arr:null,dep:null,end:true,mode:'',min:0,fare:0});return L}
+function moveOf(g,i){return i===0?(g.first||{mode:'徒歩',min:10,fare:0}):g.stops[i-1]}
+function check(g){const T=S.trip;const L=legs(g);const iss=[];let fare=0;let t=L[0].dep;
+ for(let i=1;i<L.length;i++){const mv=moveOf(g,i-1);const need=(+mv.min||0);fare+=(+mv.fare||0);const reach=t==null?null:t+need;const s=L[i];
+  if(s.end){if(reach!=null&&tm(T.endT)!=null&&reach>tm(T.endT))iss.push(['e',`帰りの集合 ${T.endT} に ${reach-tm(T.endT)}分 おくれます（着くのは ${hm(reach)}）`]);else if(reach!=null&&tm(T.endT)!=null&&tm(T.endT)-reach<10)iss.push(['w',`集合まで ${tm(T.endT)-reach}分 しか余裕がありません`]);break}
+  if(s.arr==null)iss.push(['w',`「${s.place||'?'}」の着く時刻が入っていません`]);else if(reach!=null&&s.arr<reach)iss.push(['e',`「${s.place}」に ${hm(s.arr)} に着けません（移動${need}分で ${hm(reach)}）`]);
+  if(s.dep!=null&&s.arr!=null){if(s.dep<s.arr)iss.push(['e',`「${s.place}」の出る時刻が着く時刻より前です`]);else if(s.dep-s.arr<(+T.minStay||0))iss.push(['w',`「${s.place}」は ${s.dep-s.arr}分 しかいられません`])}
+  if(s.fixT!=null){const a=Math.max(s.arr??0,reach??0);if(a>s.fixT)iss.push(['e',`「${s.place}」の予約 ${hm(s.fixT)} に間に合いません`]);if(s.dep!=null&&s.dep<s.fixT)iss.push(['e',`「${s.place}」の予約 ${hm(s.fixT)} より前に出ることになっています`])}
+  t=s.dep??s.arr??reach}
+ fare+=sum(g.stops.map(s=>+s.fee||0));if(T.budget&&fare>T.budget)iss.push(['w',`1人 ${fare}円 で予算 ${T.budget}円 をこえます`]);return {iss,fare}}
+function where(g,x){const L=legs(g);let t=L[0].dep;if(t==null)return '?';if(x<t)return `${L[0].place}（出発前）`;for(let i=1;i<L.length;i++){const mv=moveOf(g,i-1);const reach=t+(+mv.min||0);const s=L[i];if(x<reach)return `移動中：${L[i-1].place}→${s.place}（${mv.mode||''}）`;if(s.end)return `${s.place}（着いている）`;const a=s.arr??reach,d=s.dep??a;if(x<=d)return `<b>${esc(s.place)}</b>　${hm(a)}〜${hm(d)}`;t=d}return '—'}
+function render(){$('#tabs').innerHTML=[['plan','班の計画'],['all','全班'],['tch','先生用'],['set','全体と班']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');if(!S.groups.length&&S.tab!=='set'){$('#main').innerHTML=`<div class="card"><h2>班別自主行動の計画</h2><p>まず「全体と班」で集合時刻と班を入れてください。</p><div class="row"><button class="btn main" data-tab="set">全体と班を入れる</button><button class="btn ghost" data-act="demo">例を入れる</button></div></div>`;return}({plan:vPlan,all:vAll,tch:vTch,set:vSet})[S.tab]()}
+const gpick=()=>`<div class="row" style="margin-bottom:8px">${S.groups.map(x=>{const c=check(x);const e=c.iss.some(i=>i[0]==='e');return `<button class="btn sm ${x===G()?'main':''}" data-pick="${x.id}">${esc(x.name)} ${e?'⚠':c.iss.length?'△':'✓'}</button>`}).join('')}</div>`;
+function mvHTML(g,i,mv){return `<div class="mv"><span>↓</span><select class="inp" data-mv="${i}|mode" style="width:auto">${MODES.map(m=>`<option ${mv.mode===m?'selected':''}>${m}</option>`).join('')}</select><input class="inp" type="number" min="0" data-mv="${i}|min" value="${mv.min??''}" style="width:60px">分<input class="inp" type="number" min="0" data-mv="${i}|fare" value="${mv.fare??''}" style="width:70px">円<input class="inp" data-mv="${i}|line" value="${esc(mv.line||'')}" placeholder="○○線 ○○駅→○○駅" style="flex:1;min-width:120px"></div>`}
+function vPlan(){const g=G();const c=check(g);const T=S.trip;
+ $('#main').innerHTML=`<div class="card">${gpick()}<div class="row"><h2 style="margin:0">${esc(g.name)}</h2><span class="small">班長 ${esc(g.leader||'')}　${esc(g.mem||'')}</span></div>${tlHTML(g,true)}
+ ${c.iss.map(([k,t])=>`<div class="iss ${k}">${k==='e'?'✕':'△'} ${esc(t)}</div>`).join('')||'<div class="iss o">✓ 時刻・予約・集合に問題はありません</div>'}<div class="small" style="margin-top:4px">1人の交通費・入場料：<b>${c.fare.toLocaleString()}円</b>${T.budget?`（予算 ${T.budget}円）`:''}</div></div>
+ <div class="card"><div class="stop"><b>出発</b>　${esc(T.startP)}　<b>${esc(T.startT)}</b></div>${mvHTML(g,0,g.first||{mode:'徒歩',min:10,fare:0})}
+ ${g.stops.map((s,i)=>`<div class="stop ${s.fixT?'fix':''}"><div class="row"><b>${i+1}</b><input class="inp" data-st="${i}|place" value="${esc(s.place)}" placeholder="行き先" style="flex:1;min-width:120px;font-weight:700"><input class="inp" type="time" data-st="${i}|arr" value="${t5(s.arr||'')}" style="width:auto"><span>〜</span><input class="inp" type="time" data-st="${i}|dep" value="${t5(s.dep||'')}" style="width:auto"><button class="btn sm ghost" data-up="${i}">↑</button><button class="xbtn" data-sdel="${i}">×</button></div><div class="row" style="margin-top:4px"><input class="inp" data-st="${i}|todo" value="${esc(s.todo||'')}" placeholder="すること・見るもの" style="flex:1;min-width:140px"><span class="small">予約</span><input class="inp" type="time" data-st="${i}|fixT" value="${t5(s.fixT||'')}" style="width:auto"><input class="inp" type="number" data-st="${i}|fee" value="${s.fee||''}" placeholder="入場料" style="width:80px"></div></div>${mvHTML(g,i+1,s)}`).join('')}
+ <div class="stop"><b>集合</b>　${esc(T.endP)}　<b>${esc(T.endT)}</b> まで</div><div class="row" style="margin-top:8px"><button class="btn sm main" data-act="addStop">＋ 行き先</button><button class="btn sm" data-act="printOne">この班の計画書</button><button class="btn sm ghost" data-act="copyFrom">ほかの班からコピー</button></div><p class="small muted">「↓」の行は、その地点から次の地点までの移動です（手段・分・運賃・路線）。予約の時刻を入れた地点はオレンジになり、間に合うかを見ます。</p></div>`}
+function span(){const T=S.trip;let a=tm(T.startT)??540,b=tm(T.endT)??960;S.groups.forEach(g=>g.stops.forEach(s=>{const x=tm(s.arr),y=tm(s.dep);if(x!=null)a=Math.min(a,x);if(y!=null)b=Math.max(b,y)}));a=Math.floor(a/60)*60;b=Math.ceil((b+30)/60)*60;return [a,b]}
+function tlHTML(g,axis){const [a,b]=span();const X=x=>(x-a)/(b-a)*100;const L=legs(g);let t=L[0].dep;let h='';for(let i=1;i<L.length;i++){const mv=moveOf(g,i-1);const r=t+(+mv.min||0);if(t!=null&&+mv.min)h+=`<i class="m" style="left:${X(t)}%;width:${X(r)-X(t)}%" title="${esc(mv.mode)}">${esc(mv.mode||'')}</i>`;const s=L[i];if(s.end)break;const st=s.arr??r,en=s.dep??st;h+=`<i class="${s.fixT?'f':'s'}" style="left:${X(st)}%;width:${Math.max(.5,X(en)-X(st))}%" title="${esc(s.place)} ${hm(st)}-${hm(en)}">${esc(s.place)}</i>`;t=en}
+ const dl=tm(S.trip.endT);const ax=axis?`<div class="axis">${Array.from({length:(b-a)/60+1},(_,k)=>`<span style="left:${k*60/(b-a)*100}%">${(a/60)+k}時</span>`).join('')}</div>`:'';return `${ax}<div class="tl">${h}${dl!=null?`<div class="dl" style="left:${X(dl)}%"></div>`:''}${S.tab==='tch'&&tm(S.at)!=null?`<div class="now" style="left:${X(tm(S.at))}%"></div>`:''}</div>`}
+function vAll(){$('#main').innerHTML=`<div class="card"><h2>全班のタイムライン</h2><p class="small muted">青＝見学・活動、水色＝移動、オレンジ＝予約、赤線＝帰りの集合</p><div class="gl"><span></span>${tlHTML({stops:[],first:{min:0}},true).split('<div class="tl">')[0]}${S.groups.map(g=>{const c=check(g);return `<span class="small"><b data-pick2="${g.id}" style="cursor:pointer">${esc(g.name)}</b> ${c.iss.some(i=>i[0]==='e')?'⚠':''}</span>${tlHTML(g,false)}`}).join('')}</div></div>
+ <div class="card"><h3 style="margin-top:0">チェックの結果</h3><table class="t" style="width:100%"><tr><th>班</th><th>行き先</th><th>交通費</th><th>チェック</th></tr>${S.groups.map(g=>{const c=check(g);return `<tr><td><b>${esc(g.name)}</b></td><td class="small">${g.stops.map(s=>esc(s.place)).join('→')}</td><td>${c.fare}円</td><td class="small">${c.iss.map(([k,t])=>`<div class="iss ${k}">${esc(t)}</div>`).join('')||'<span class="iss o">✓</span>'}</td></tr>`}).join('')}</table><div class="row" style="margin-top:8px"><button class="btn sm" data-act="printAll">全班の計画書を印刷</button><button class="btn sm" data-act="csv">CSV</button></div></div>`}
+function vTch(){const x=tm(S.at);$('#main').innerHTML=`<div class="card"><h2>先生用：いま、どの班がどこに</h2><div class="row"><input class="inp" type="time" id="at" value="${t5(S.at)}" style="width:auto"><button class="btn sm ghost" data-act="nowT">いまの時刻</button>${[-30,30].map(d=>`<button class="btn sm" data-dt="${d}">${d>0?'+':''}${d}分</button>`).join('')}</div>
+ <table class="t" style="width:100%;margin-top:8px"><tr><th>班</th><th>${esc(S.at)} にいる所</th><th>班の携帯</th></tr>${S.groups.map(g=>`<tr><td><b>${esc(g.name)}</b><div class="small muted">${esc(g.leader||'')}</div></td><td>${x==null?'':where(g,x)}</td><td class="small">${esc(g.tel||'')}</td></tr>`).join('')}</table></div>
+ ${S.cps.length?`<div class="card"><h3 style="margin-top:0">チェックポイント</h3>${S.cps.map(cp=>{const hit=S.groups.map(g=>({g,s:g.stops.find(s=>s.place&&cp.place&&(s.place.includes(cp.place)||cp.place.includes(s.place)))})).filter(x=>x.s);return `<div style="margin:6px 0"><b>${esc(cp.place)}</b> ${esc(cp.from||'')}〜${esc(cp.to||'')}　${esc(cp.tch||'')}<div class="small">${hit.map(({g,s})=>{const a=tm(s.arr),f=tm(cp.from),t2=tm(cp.to);const inR=f==null||t2==null||(a!=null&&a<=t2&&(tm(s.dep)??a)>=f);return `<span class="chip" style="${inR?'':'opacity:.5'}">${esc(g.name)} ${esc(s.arr||'')}〜${esc(s.dep||'')}${inR?'':'（時間外）'}</span>`}).join('')||'<span class="muted">通る班はありません</span>'}</div></div>`}).join('')}</div>`:''}
+ <div class="card"><h3 style="margin-top:0">全班</h3><div class="gl"><span></span>${tlHTML({stops:[],first:{min:0}},true).split('<div class="tl">')[0]}${S.groups.map(g=>`<span class="small">${esc(g.name)}</span>${tlHTML(g,false)}`).join('')}</div></div>`;
+ $('#at').onchange=e=>{S.at=e.target.value;save();render()}}
+function vSet(){const T=S.trip;$('#main').innerHTML=`<div class="card"><h2>全体</h2><div class="grid2"><label class="fld"><span>名前</span><input class="inp" data-tr="name" value="${esc(T.name)}"></label><label class="fld"><span>日にち</span><input class="inp" type="date" data-tr="date" value="${T.date}"></label><label class="fld"><span>出発（解散）の場所</span><input class="inp" data-tr="startP" value="${esc(T.startP)}"></label><label class="fld"><span>出発の時刻</span><input class="inp" type="time" data-tr="startT" value="${t5(T.startT)}"></label><label class="fld"><span>帰りの集合場所</span><input class="inp" data-tr="endP" value="${esc(T.endP)}"></label><label class="fld"><span>帰りの集合時刻（しめきり）</span><input class="inp" type="time" data-tr="endT" value="${t5(T.endT)}"></label><label class="fld"><span>1人の予算（交通費・入場料）</span><input class="inp" type="number" data-tr="budget" value="${T.budget}"></label><label class="fld"><span>1か所の最低の滞在（分）</span><input class="inp" type="number" data-tr="minStay" value="${T.minStay}"></label></div></div>
+ <div class="card"><h2>先生のチェックポイント</h2>${S.cps.map((c,i)=>`<div class="row" style="margin:3px 0"><input class="inp" data-cp="${i}|place" value="${esc(c.place)}" placeholder="場所" style="width:150px"><input class="inp" type="time" data-cp="${i}|from" value="${t5(c.from||'')}" style="width:auto">〜<input class="inp" type="time" data-cp="${i}|to" value="${t5(c.to||'')}" style="width:auto"><input class="inp" data-cp="${i}|tch" value="${esc(c.tch||'')}" placeholder="先生" style="width:90px"><button class="xbtn" data-cpdel="${i}">×</button></div>`).join('')}<button class="btn sm" data-act="addCp">＋ チェックポイント</button></div>
+ <div class="card"><h2>班 <span class="sub">${S.groups.length}</span></h2>${S.groups.map(g=>`<div class="row" style="margin:3px 0"><input class="inp" data-g="${g.id}|name" value="${esc(g.name)}" style="width:70px"><input class="inp" data-g="${g.id}|leader" value="${esc(g.leader)}" placeholder="班長" style="width:90px"><input class="inp" data-g="${g.id}|mem" value="${esc(g.mem)}" placeholder="メンバー" style="flex:1;min-width:150px"><input class="inp" data-g="${g.id}|tel" value="${esc(g.tel)}" placeholder="班の携帯" style="width:120px"><button class="xbtn" data-gdel="${g.id}">×</button></div>`).join('')}<div class="row" style="margin-top:6px"><button class="btn sm main" data-act="addG">＋ 班</button>${S.groups.length?'':'<button class="btn sm ghost" data-act="demo">例を入れる</button>'}</div></div>`}
+function sheet(g){const T=S.trip;const c=check(g);const L=legs(g);let t=L[0].dep;const rows=[];rows.push(`<tr><td>${esc(T.startT)}</td><td colspan="2"><b>出発</b> ${esc(T.startP)}</td><td></td></tr>`);for(let i=1;i<L.length;i++){const mv=moveOf(g,i-1);rows.push(`<tr style="color:#0369a1;font-size:9pt"><td></td><td colspan="2">↓ ${esc(mv.mode||'')} ${esc(mv.line||'')} ${mv.min?mv.min+'分':''}</td><td>${mv.fare?mv.fare+'円':''}</td></tr>`);const s=L[i];if(s.end){rows.push(`<tr><td><b>${esc(T.endT)}</b></td><td colspan="2"><b>集合</b> ${esc(T.endP)}</td><td></td></tr>`);break}rows.push(`<tr><td>${hm(s.arr)}〜${hm(s.dep)}</td><td><b>${esc(s.place)}</b>${s.fixT?`<br><span style="font-size:9pt">予約 ${hm(s.fixT)}</span>`:''}</td><td style="font-size:9.5pt">${esc(s.todo||'')}</td><td>${s.fee?s.fee+'円':''}</td></tr>`)}
+ return `<div style="page-break-after:always"><h2 style="margin:0">${esc(T.name)}　${esc(g.name)} 行動計画書</h2><p>${T.date?jpD(T.date):''}　班長：${esc(g.leader||'')}　メンバー：${esc(g.mem||'')}　班の携帯：${esc(g.tel||'')}</p><table border="1" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:10.5pt"><tr><th style="width:28mm">時刻</th><th>場所</th><th>すること</th><th style="width:18mm">お金</th></tr>${rows.join('')}</table><p>1人の交通費・入場料：<b>${c.fare}円</b>　${c.iss.length?'<span style="color:#b91c1c">要確認：'+c.iss.map(i=>esc(i[1])).join('／')+'</span>':''}</p><p style="font-size:9.5pt">こまったとき：まず班で相談→引率の先生に電話。おくれそうなときは、わかった時点ですぐ連絡。</p><div style="border:.3mm solid #000;height:24mm;padding:2mm;font-size:9pt">先生のサイン・メモ</div></div>`}
+const ACT={addStop(){const g=G();const last=g.stops[g.stops.length-1];const t=last?.dep||S.trip.startT;g.stops.push({place:'',arr:t,dep:'',todo:'',fixT:'',fee:0,mode:'徒歩',min:10,fare:0,line:''});save();render()},
+ async copyFrom(){const g=G();const r=await dialogOpen('ほかの班からコピー',`<select class="inp" name="g" style="width:100%">${S.groups.filter(x=>x!==g).map(x=>`<option value="${x.id}">${esc(x.name)}（${x.stops.length}か所）</option>`).join('')}</select><p class="small">この班の行程は置きかわります。</p>`,[['やめる','ghost',0],['コピー','main',1]]);if(r.v!==1)return;const src=S.groups.find(x=>x.id===r.data.g);g.stops=clone(src.stops);g.first=clone(src.first||{mode:'徒歩',min:10,fare:0});save();render()},
+ addG(){newGroup();save();render()},addCp(){S.cps.push({place:'',from:'',to:'',tch:''});save();render()},
+ nowT(){const n=new Date();S.at=`${pad2(n.getHours())}:${pad2(n.getMinutes())}`;save();render()},
+ printOne(){printHTML(sheet(G()),'A4 portrait','12mm')},printAll(){printHTML(S.groups.map(sheet).join(''),'A4 portrait','12mm')},
+ csv(){const R=[['班','班長','順','場所','着','出','予約','すること','移動','分','運賃','入場料']];S.groups.forEach(g=>g.stops.forEach((s,i)=>R.push([g.name,g.leader,i+1,s.place,s.arr,s.dep,s.fixT,s.todo,s.mode,s.min,s.fare,s.fee])));downloadCSV('班別行動.csv',R)},
+ demo(){const t=new Date();t.setDate(t.getDate()+30);Object.assign(S.trip,{name:'修学旅行 2日目 班別自主行動',date:ymd(t),startP:'京都駅 八条口',startT:'9:00',endP:'京都駅 八条口',endT:'15:30',budget:2500,minStay:20});S.cps=[{place:'清水寺',from:'10:00',to:'12:00',tch:'佐藤'},{place:'金閣寺',from:'11:30',to:'14:00',tch:'田中'},{place:'二条城',from:'12:00',to:'14:30',tch:'鈴木'}];
+  const P=[[['清水寺','9:35','10:35','本堂・舞台を見る','',500,'バス',30,230,'市バス 京都駅→五条坂'],['祇園・八坂神社','10:55','11:40','昼食（しらべた店）','',0,'徒歩',20,0,''],['二条城','12:05','13:15','二の丸御殿','',800,'バス',25,230,'市バス 祇園→二条城前'],['京都駅','13:40','','','',0,'地下鉄',20,260,'東西線→烏丸線']],
+   [['金閣寺','9:45','10:40','','',500,'バス',45,230,'市バス205系統'],['龍安寺','10:55','11:50','石庭','',600,'徒歩',15,0,''],['西陣織会館','12:20','14:00','手織り体験','13:00',1500,'バス',30,230,'市バス'],['京都駅','14:50','','','',0,'バス',40,230,'市バス']],
+   [['伏見稲荷大社','9:20','10:50','千本鳥居','',0,'電車',10,150,'JR奈良線'],['東福寺','11:05','11:45','通天橋','',600,'徒歩',15,0,''],['清水寺','12:00','12:40','','',500,'バス',10,230,''],['京都駅','13:10','','','',0,'バス',30,230,'']]];
+  ['1班','2班','3班'].forEach((n,gi)=>{const g=newGroup(n);g.leader=['青木','加藤','清水'][gi];g.mem=[['石川','上田','江口','大野'],['木村','工藤','小林','斎藤'],['杉山','田村','中村','西田']][gi].join('・');g.tel=`090-0000-000${gi+1}`;const ps=P[gi];g.first={mode:ps[0][6],min:ps[0][7],fare:ps[0][8],line:ps[0][9]};g.stops=ps.slice(0,-1).map((p,i)=>{const nx=ps[i+1];return {place:p[0],arr:p[1],dep:p[2],todo:p[3],fixT:p[4],fee:p[5],mode:nx[6],min:nx[7],fare:nx[8],line:nx[9]}})});
+  S.groups[1].stops[1].dep='11:50';S.cur=S.groups[0].id;S.at='12:00';S.tab='all';save();render()}};
+document.addEventListener('click',e=>{const t=e.target;let el;
+ if(el=t.closest('[data-tab]')){S.tab=el.dataset.tab;save();render();return}
+ if(el=t.closest('[data-pick]')||t.closest('[data-pick2]')){S.cur=el.dataset.pick||el.dataset.pick2;if(el.dataset.pick2)S.tab='plan';save();render();return}
+ if(el=t.closest('[data-sdel]')){G().stops.splice(+el.dataset.sdel,1);save();render();return}
+ if(el=t.closest('[data-up]')){const i=+el.dataset.up,L=G().stops;if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];save();render()}return}
+ if(el=t.closest('[data-gdel]')){const id=el.dataset.gdel;confirmBox('この班と計画を消します。','消す','warn').then(ok=>{if(!ok)return;S.groups=S.groups.filter(g=>g.id!==id);save();render()});return}
+ if(el=t.closest('[data-cpdel]')){S.cps.splice(+el.dataset.cpdel,1);save();render();return}
+ if(el=t.closest('[data-dt]')){const x=(tm(S.at)??720)+ +el.dataset.dt;S.at=hm(Math.max(0,x)).padStart(5,'0');save();render();return}
+ if(el=t.closest('[data-act]'))ACT[el.dataset.act]?.()});
+document.addEventListener('change',e=>{const t=e.target;const g=G();
+ if(t.dataset.st){const [i,f]=t.dataset.st.split('|');g.stops[+i][f]=f==='fee'?+t.value||0:t.value;save();render()}
+ if(t.dataset.mv){const [i,f]=t.dataset.mv.split('|');const o=+i===0?(g.first=g.first||{mode:'徒歩',min:10,fare:0}):g.stops[+i-1];o[f]=f==='min'||f==='fare'?+t.value||0:t.value;save();render()}
+ if(t.dataset.tr){S.trip[t.dataset.tr]=['budget','minStay'].includes(t.dataset.tr)?+t.value||0:t.value;save()}
+ if(t.dataset.cp){const [i,f]=t.dataset.cp.split('|');S.cps[+i][f]=t.value;save()}
+ if(t.dataset.g){const [id,f]=t.dataset.g.split('|');S.groups.find(x=>x.id===id)[f]=t.value;save()}});
+render();registerSW();
+</script>
+</body>
+</html>
